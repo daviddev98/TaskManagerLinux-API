@@ -16,7 +16,7 @@ import {
   repararArchivoFAT,
 } from './modules/filesystem.js';
 import { detectarAlertas, evaluarProcesosSospechosos } from './modules/alerts.js';
-import { enviarCorreoAlertas } from './modules/mailer.js';
+import { enviarCorreoAlertas, notificarNuevasAlertas } from './modules/mailer.js';
 
 const router = Router();
 
@@ -129,6 +129,7 @@ router.post('/procesos', (req, res) => {
   };
 
   state.procesos.push(nuevoProceso);
+  notificarNuevasAlertas(state, detectarAlertas);
 
   return res.status(201).json({
     mensaje: 'Proceso creado correctamente.',
@@ -169,6 +170,7 @@ router.patch('/procesos/:pid/estado', (req, res) => {
   }
 
   evaluarProcesosSospechosos(state.procesos);
+  notificarNuevasAlertas(state, detectarAlertas);
   return res.json({ mensaje: 'Estado actualizado.', proceso: proc });
 });
 
@@ -182,6 +184,7 @@ router.delete('/procesos/:pid', (req, res) => {
 
   const [eliminado] = state.procesos.splice(idx, 1);
   const bloquesLiberados = liberarMemoriaPorPid(state.memoria, pid);
+  notificarNuevasAlertas(state, detectarAlertas);
 
   return res.json({
     mensaje: `Proceso PID ${pid} eliminado.`,
@@ -250,6 +253,8 @@ router.post('/memoria/asignar', (req, res) => {
     });
   }
 
+  notificarNuevasAlertas(state, detectarAlertas);
+
   return res.status(201).json({
     mensaje: 'Memoria asignada correctamente.',
     asignacion: resAsign,
@@ -262,6 +267,7 @@ router.post('/memoria/liberar', (req, res) => {
   const liberados = liberarMemoriaPorPid(state.memoria, Number(pid));
   const proc = state.procesos.find((p) => p.pid === Number(pid));
   if (proc) proc.memoria_bloques = 0;
+  notificarNuevasAlertas(state, detectarAlertas);
 
   return res.json({
     mensaje: `Se liberaron ${liberados} bloques del PID ${pid}.`,
@@ -296,6 +302,7 @@ router.delete('/archivos/:id', (req, res) => {
   if (!resultado.ok) {
     return res.status(404).json({ error: resultado.error });
   }
+  notificarNuevasAlertas(state, detectarAlertas);
   return res.json({
     mensaje: 'Archivo eliminado y bloques liberados.',
     sistema_archivos: obtenerEstadoArchivos(state.archivos),
@@ -309,6 +316,7 @@ router.post('/archivos/:id/corromper', (req, res) => {
   if (!resultado.ok) {
     return res.status(400).json({ error: resultado.error });
   }
+  notificarNuevasAlertas(state, detectarAlertas);
   return res.json({
     mensaje: resultado.mensaje,
     sistema_archivos: obtenerEstadoArchivos(state.archivos),
@@ -321,6 +329,7 @@ router.post('/archivos/:id/reparar', (req, res) => {
   if (!resultado.ok) {
     return res.status(400).json({ error: resultado.error });
   }
+  notificarNuevasAlertas(state, detectarAlertas);
   return res.json({
     mensaje: resultado.mensaje,
     sistema_archivos: obtenerEstadoArchivos(state.archivos),
@@ -467,6 +476,8 @@ router.post('/simular/anomalia', (req, res) => {
           'Tipo de anomalía inválido. Usa: zombie, memoria_llena, memoria_fragmentada, fat_rota o fat_bucle.',
       });
   }
+
+  notificarNuevasAlertas(state, detectarAlertas);
 
   return res.json({
     mensaje: detalle,

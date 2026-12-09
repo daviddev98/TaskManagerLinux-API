@@ -9,7 +9,7 @@ import {
   crearSistemaArchivosInicial,
   crearArchivoFAT,
 } from './modules/filesystem.js';
-import { evaluarProcesosSospechosos } from './modules/alerts.js';
+import { detectarAlertas, evaluarProcesosSospechosos } from './modules/alerts.js';
 
 export const ESTADOS_VALIDOS = [
   'Nuevo',
@@ -26,6 +26,7 @@ export const state = {
   memoria: null,
   archivos: null,
   ultima_planificacion: null,
+  alertas_notificadas: new Set(),
 };
 
 export function inicializarEstado() {
@@ -142,6 +143,9 @@ export function inicializarEstado() {
   state.memoria = memoria;
   state.archivos = archivos;
   state.ultima_planificacion = null;
+
+  // Registrar alertas iniciales del seed para solo enviar correo automático ante alertas nuevas
+  state.alertas_notificadas = new Set(detectarAlertas(state).map((a) => a.id));
 }
 
 // Inicializar al arrancar
