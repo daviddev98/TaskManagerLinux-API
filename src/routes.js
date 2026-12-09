@@ -25,7 +25,7 @@ const router = Router();
 router.get('/health', (_req, res) => {
   res.json({
     status: 'ok',
-    service: 'SentinelOS API',
+    service: 'aria API',
     uptime_seconds: Math.floor(process.uptime()),
     timestamp: new Date().toISOString(),
   });
@@ -448,7 +448,7 @@ router.post('/simular/anomalia', (req, res) => {
 router.post('/sistema/reset', (_req, res) => {
   inicializarEstado();
   res.json({
-    mensaje: 'Estado de SentinelOS restablecido a los valores iniciales.',
+    mensaje: 'Estado de aria restablecido a los valores iniciales.',
     alertas: detectarAlertas(state),
   });
 });

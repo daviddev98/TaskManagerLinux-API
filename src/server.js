@@ -24,10 +24,10 @@ app.use('/', apiRoutes);
 
 // Manejo de rutas no encontradas
 app.use((_req, res) => {
-  res.status(404).json({ error: 'Endpoint no encontrado en SentinelOS API.' });
+  res.status(404).json({ error: 'Endpoint no encontrado en aria API.' });
 });
 
 app.listen(PORT, HOST, () => {
-  console.log(`SentinelOS Backend escuchando en http://${HOST}:${PORT}`);
+  console.log(`aria Backend escuchando en http://${HOST}:${PORT}`);
   console.log('Endpoints disponibles: /procesos, /planificar, /memoria, /archivos, /alertas');
 });
