@@ -16,6 +16,7 @@ import {
   repararArchivoFAT,
 } from './modules/filesystem.js';
 import { detectarAlertas, evaluarProcesosSospechosos } from './modules/alerts.js';
+import { enviarCorreoAlertas } from './modules/mailer.js';
 
 const router = Router();
 
@@ -337,6 +338,34 @@ router.get('/alertas', (_req, res) => {
     altas: alertas.filter((a) => a.severidad === 'alta').length,
     medias: alertas.filter((a) => a.severidad === 'media').length,
     alertas,
+  });
+});
+
+router.post('/alertas/enviar-correo', async (req, res) => {
+  const { alerta_id, para } = req.body || {};
+  const todas = detectarAlertas(state);
+
+  let seleccionadas = todas;
+  if (alerta_id) {
+    seleccionadas = todas.filter((a) => a.id === alerta_id);
+    if (seleccionadas.length === 0) {
+      return res.status(404).json({
+        error: 'La alerta seleccionada ya no está activa.',
+      });
+    }
+  }
+
+  const resultado = await enviarCorreoAlertas({ alertas: seleccionadas, para });
+  if (!resultado.ok) {
+    return res.status(resultado.status || 500).json({ error: resultado.error });
+  }
+
+  return res.json({
+    ok: true,
+    id: resultado.id,
+    para: resultado.para,
+    cantidad: resultado.cantidad,
+    mensaje: `Correo enviado a ${resultado.para} (${resultado.cantidad} alerta${resultado.cantidad === 1 ? '' : 's'}).`,
   });
 });
 

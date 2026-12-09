@@ -1,5 +1,6 @@
-// Punto de entrada del servidor Express de SentinelOS
+// Punto de entrada del servidor Express de aria
 
+import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
 import apiRoutes from './routes.js';

@@ -8,6 +8,7 @@ User=www-data
 WorkingDirectory=/opt/TaskManagerLinux-API
 Environment=PORT=3001
 Environment=HOST=127.0.0.1
+EnvironmentFile=-/opt/TaskManagerLinux-API/.env
 ExecStart=/usr/bin/node /opt/TaskManagerLinux-API/src/server.js
 Restart=on-failure
 RestartSec=3
